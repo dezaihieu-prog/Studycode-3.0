@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyCoder - Bài Kiểm Tra Trắc Nghiệm 8</title>
+    <style>
+        :root { --primary: #1e40af; --success: #15803d; --error: #b91c1c; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; width: 100%; max-width: 800px; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .hidden { display: none; }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 30px; }
+        input[type="text"] { width: 100%; padding: 15px; margin: 20px 0; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; outline: none; }
+        input[type="text"]:focus { border-color: var(--primary); }
+        .btn { width: 100%; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 18px; transition: 0.3s; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .question-item { margin-bottom: 40px; padding: 20px; border: 1px solid #f1f5f9; border-radius: 10px; background: #fff; }
+        .question-item p { font-weight: bold; font-size: 18px; color: #1e293b; margin-top: 0; }
+        .option-group { display: flex; flex-direction: column; gap: 12px; }
+        .option-label { display: block; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option-label:hover { background: #f1f5f9; }
+        input[type="radio"] { margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+        .result-box { margin-bottom: 20px; padding: 20px; border-radius: 8px; }
+        .correct { background: #dcfce7; border: 1px solid #22c55e; }
+        .wrong { background: #fee2e2; border: 1px solid #ef4444; }
+        .score-text { font-size: 32px; font-weight: bold; color: var(--primary); text-align: center; margin: 20px 0; }
+        .congrats { text-align: center; font-size: 24px; font-weight: bold; color: #ca8a04; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-page">
+        <h1>HỆ THỐNG KIỂM TRA STUDYCODER</h1>
+        <p style="text-align: center;">Chào mừng bạn đến với bài kiểm tra kiến thức tổng hợp lớp 8.</p>
+        <input type="text" id="student-name" placeholder="Nhập họ và tên của bạn để bắt đầu...">
+        <button class="btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
+    </div>
+
+    <div id="test-page" class="hidden">
+        <h2 id="display-name" style="color: #64748b;"></h2>
+        <hr>
+        <div id="quiz-list"></div>
+        <button class="btn" onclick="finishTest()">NỘP BÀI (XEM KẾT QUẢ)</button>
+    </div>
+
+    <div id="result-page" class="hidden">
+        <h1>KẾT QUẢ BÀI THI</h1>
+        <div class="score-text" id="final-score"></div>
+        <div id="congrats-message" class="congrats"></div>
+        <hr>
+        <h3>CHI TIẾT BÀI LÀM:</h3>
+        <div id="review-list"></div>
+        <button class="btn" onclick="location.reload()" style="background: #475569; margin-top: 30px;">THI LẠI</button>
+    </div>
+</div>
+
+<script>
+    const data = [
+        { q: "Câu 1: Ký hiệu hóa học của nguyên tố Đồng là gì?", a: ["Fe", "Cu", "Zn", "Al"], c: 1 },
+        { q: "Câu 2: Số nguyên tố nào là số chẵn?", a: ["2", "4", "6", "8"], c: 0 },
+        { q: "Câu 3: Trong toán học, tổng 3 góc của một tam giác bằng?", a: ["90°", "180°", "270°", "360°"], c: 1 },
+        { q: "Câu 4: Ai là tác giả của truyện ngắn 'Lão Hạc'?", a: ["Nam Cao", "Ngô Tất Tố", "Tô Hoài", "Nguyễn Tuân"], c: 0 },
+        { q: "Câu 5: Đơn vị của hiệu điện thế là gì?", a: ["Ampe", "Ôm", "Vôn", "Oát"], c: 2 },
+        { q: "Câu 6: Chất nào sau đây là oxit axit?", a: ["CaO", "Fe2O3", "SO2", "CuO"], c: 2 },
+        { q: "Câu 7: Trận Điện Biên Phủ trên không diễn ra năm nào?", a: ["1945", "1954", "1972", "1975"], c: 2 },
+        { q: "Câu 8: 1 byte bằng bao nhiêu bit?", a: ["4 bit", "8 bit", "16 bit", "32 bit"], c: 1 },
+        { q: "Câu 9: Công thức tính diện tích hình tròn là?", a: ["r x 2 x 3.14", "r x r x 3.14", "d x 3.14", "r x 3.14"], c: 1 },
+        { q: "Câu 10: Tỉnh nào sau đây thuộc vùng Tây Nguyên?", a: ["Lào Cai", "Gia Lai", "Nghệ An", "Cà Mau"], c: 1 },
+        { q: "Câu 11: Khí nào duy trì sự cháy và sự hô hấp?", a: ["Nitơ", "Cacbonic", "Oxi", "Hidro"], c: 2 },
+        { q: "Câu 12: Trong Scratch, khối lệnh 'Mãi mãi' nằm ở đâu?", opts: ["Chuyển động", "Sự kiện", "Điều khiển", "Cảm biến"], c: 2 },
+        { q: "Câu 13: Châu lục nào rộng nhất thế giới?", a: ["Châu Phi", "Châu Mỹ", "Châu Á", "Châu Âu"], c: 2 },
+        { q: "Câu 14: Thành phần chính của không khí gồm những khí nào?", a: ["Oxi và Hidro", "Oxi và Nitơ", "Oxi và Cacbonic", "Nitơ và Hidro"], c: 1 },
+        { q: "Câu 15: Căn bậc hai của 64 là?", a: ["6", "7", "8", "9"], c: 2 },
+        { q: "Câu 16: Ai là người cắm cờ trên dinh Độc Lập năm 1975?", a: ["Bùi Quang Thận", "Võ Nguyên Giáp", "Hồ Chí Minh", "Kim Đồng"], c: 0 },
+        { q: "Câu 17: Biểu tượng của nguyên tố Vàng là gì?", a: ["Ag", "Au", "Pb", "Hg"], c: 1 },
+        { q: "Câu 18: Hành tinh nào được mệnh danh là Hành tinh Đỏ?", a: ["Sao Kim", "Sao Thủy", "Sao Hỏa", "Sao Mộc"], c: 2 },
+        { q: "Câu 19: Việt Nam có bao nhiêu dân tộc anh em?", a: ["52", "53", "54", "55"], c: 2 },
+        { q: "Câu 20: CPU được ví như bộ phận nào của con người?", a: ["Trái tim", "Đôi tay", "Bộ não", "Đôi mắt"], c: 2 }
+    ];
+
+    function startTest() {
+        const name = document.getElementById('student-name').value;
+        if (!name) return alert("Bạn hãy nhập tên để giáo viên ghi nhận nhé!");
+        
+        document.getElementById('start-page').classList.add('hidden');
+        document.getElementById('test-page').classList.remove('hidden');
+        document.getElementById('display-name').innerText = "Thí sinh: " + name;
+
+        const list = document.getElementById('quiz-list');
+        data.forEach((item, i) => {
+            list.innerHTML += `
+                <div class="question-item">
+                    <p>${item.q}</p>
+                    <div class="option-group">
+                        ${item.a.map((opt, idx) => `
+                            <label class="option-label">
+                                <input type="radio" name="q${i}" value="${idx}"> ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function finishTest() {
+        let score = 0;
+        const review = document.getElementById('review-list');
+        review.innerHTML = "";
+
+        data.forEach((item, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const userIdx = selected ? parseInt(selected.value) : -1;
+            const isRight = userIdx === item.c;
+            if (isRight) score++;
+
+            review.innerHTML += `
+                <div class="result-box ${isRight ? 'correct' : 'wrong'}">
+                    <p>${item.q}</p>
+                    <p><b>Bạn chọn:</b> ${userIdx === -1 ? "Bỏ trống" : item.a[userIdx]}</p>
+                    ${!isRight ? `<p style="color:darkred"><b>Đáp án đúng:</b> ${item.a[item.c]}</p>` : ""}
+                </div>
+            `;
+        });
+
+        document.getElementById('test-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score + " / " + data.length;
+
+        const msg = document.getElementById('congrats-message');
+        if (score === 20) msg.innerText = "🌟 XUẤT SẮC! ĐIỂM 10 TUYỆT ĐỐI! 🏆";
+        else if (score >= 15) msg.innerText = "Giỏi lắm! Kiến thức của bạn rất tốt. ✨";
+        else if (score >= 10) msg.innerText = "Khá tốt! Bạn đã đạt yêu cầu. 👍";
+        else msg.innerText = "Bạn cần ôn tập thêm kiến thức nhé! 💪";
+    }
+</script>
+
+</body>
+</html>
